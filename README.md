@@ -35,9 +35,26 @@ python app.py
 
 ### API Endpoints (current)
 - `GET /api/health` — health check.
-- `GET /api/members` — list members with village and active flag.
+- `GET /api/members` — list members with village and active flag (paginated).
 - `GET /api/members/<id>` — get a member with village and rounds (via contributions).
-- `GET /api/members/<id>/contributions` — get a member's contributions with round info.
+- `POST /api/members` — create a new member.
+- `GET /api/members/<id>/contributions` — get a member's contributions with round info (paginated).
+- `GET /api/members/<id>/total` — get total contributions for a specific member.
+- `GET /api/members/<id>/contribution/summary` — get contributions summary grouped by round or year (query param: `group_by=round` or `group_by=year`).
+- `GET /api/members/totals` — list members with total contributions (paginated).
+- `GET /api/members/by-village/<village_id>` — get all members from a specific village (query params: `page`, `per_page`, `active_only`).
+- `GET /api/members/inactive` — get all inactive members (paginated, query params: `page`, `per_page`).
+- `GET /api/members/top-contributors` — get top contributing members (query params: `limit`, `village_id`).
+- `GET /api/members/<id>/stats` — get detailed statistics for a member (total, count, average, min/max contributions, rounds participated, last contribution date).
+- `GET /api/members/search` — search members by name, village, or active status (query params: `q`, `village_id`, `active_only`, `page`, `per_page`).
+- `POST /api/members/<id>/activate` — reactivate an inactive member.
+- `PUT /api/members/<id>` — update a member's information (name, village_id, active status).
+- `DELETE /api/members/<id>` — soft delete (deactivate) a member.
+- `GET /api/members/no-contributions` — get members who have never made contributions (paginated, query params: `page`, `per_page`).
+- `POST /api/members/<id>/transfer` — transfer a member to a different village (body: `village_id`).
+- `GET /api/members/report` — get comprehensive report of all members with contribution stats (query params: `village_id`, `active_only`).
+- `POST /api/members/bulk-activate` — activate multiple members at once (body: `member_ids` array).
+- `POST /api/members/bulk-deactivate` — deactivate multiple members at once (body: `member_ids` array).
 - `GET /api/villages` — list villages.
 - `GET /api/contributions` — list contributions with person/round info.
 - `POST /api/contributions` — create a contribution.
@@ -56,12 +73,7 @@ python app.py
 - `POST /api/auth/login` — Login and get token
 
 **Members**
-- `GET /api/members` — List all members (with pagination/filters)
-- `GET /api/members/<id>` — Get specific member
-- `POST /api/members` — Create new member
-- `PUT /api/members/<id>` — Update member
-- `DELETE /api/members/<id>` — Deactivate member
-- `GET /api/members/<id>/contributions` — Get member's contributions
+- All member endpoints are now implemented.
 
 **Contributions**
 - `POST /api/contributions` — Record single contribution
