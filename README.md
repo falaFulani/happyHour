@@ -55,12 +55,47 @@ python app.py
 - `GET /api/members/report` — get comprehensive report of all members with contribution stats (query params: `village_id`, `active_only`).
 - `POST /api/members/bulk-activate` — activate multiple members at once (body: `member_ids` array).
 - `POST /api/members/bulk-deactivate` — deactivate multiple members at once (body: `member_ids` array).
-- `GET /api/villages` — list villages.
-- `GET /api/contributions` — list contributions with person/round info.
-- `POST /api/contributions` — create a contribution.
-- `POST /api/contributions/bulk` — create multiple contributions.
+- `GET /api/villages` — list villages (paginated, query params: `page`, `per_page`, `q` for search).
+- `GET /api/villages/<id>` — get a single village with detailed information.
+- `POST /api/villages` — create a new village.
+- `PUT /api/villages/<id>` — update a village's information.
+- `DELETE /api/villages/<id>` — delete a village (only if it has no members or rounds).
+- `GET /api/villages/<id>/members` — get all members from a specific village (query params: `page`, `per_page`, `active_only`).
+- `GET /api/villages/<id>/stats` — get detailed statistics for a village.
+- `GET /api/villages/<id>/contributions` — get all contributions from members of a specific village (paginated).
+- `GET /api/villages/<id>/contributions/summary` — get contribution summary for a village grouped by year or round (query param: `group_by`).
+- `GET /api/villages/<id>/rounds` — get all rounds associated with a village (paginated).
+- `GET /api/villages/search` — search villages by name (query params: `q`, `page`, `per_page`).
+- `GET /api/villages/top-contributing` — get villages ranked by total contributions (query param: `limit`).
+- `GET /api/villages/report` — get comprehensive report of all villages (query params: `village_id`, `active_only`).
+- `GET /api/villages/<id>/comparison` — compare a village's performance against overall averages.
+- `GET /api/rounds` — list all rounds with pagination and filters (query params: `page`, `per_page`, `village_id`, `year`, `sort_by`, `order`).
+- `GET /api/rounds/<id>` — get a single round with detailed information and statistics.
+- `POST /api/rounds` — create a new round.
+- `PUT /api/rounds/<id>` — update a round.
+- `DELETE /api/rounds/<id>` — delete a round (only if it has no contributions).
+- `GET /api/rounds/<id>/contributions` — get all contributions for a specific round (query params: `page`, `per_page`, `sort_by`, `order`).
+- `GET /api/rounds/<id>/stats` — get detailed statistics for a round.
+- `GET /api/rounds/<id>/participants` — get all participants (members) who contributed to this round (paginated).
+- `GET /api/rounds/by-year/<year>` — get all rounds for a specific year (query params: `page`, `per_page`, `village_id`).
+- `GET /api/rounds/search` — search rounds by name (query params: `q`, `year`, `village_id`, `page`, `per_page`).
+- `GET /api/rounds/top-performing` — get top performing rounds by total contributions (query params: `limit`, `year`, `village_id`).
+- `GET /api/rounds/report` — get comprehensive report of all rounds (query params: `year`, `village_id`).
+- `GET /api/rounds/<id>/comparison` — compare a round's performance against average.
+- `GET /api/rounds/years` — get all years that have rounds.
+- `GET /api/contributions` — list contributions with advanced filtering (query params: `page`, `per_page`, `person_id`, `round_id`, `village_id`, `year`, `min_amount`, `max_amount`, `start_date`, `end_date`, `sort_by`, `order`).
+- `GET /api/contributions/<id>` — get a single contribution with full details.
+- `POST /api/contributions` — create a new contribution.
 - `PUT /api/contributions/<id>` — update a contribution.
-- `GET /api/rounds` — placeholder (returns 501 until implemented).
+- `DELETE /api/contributions/<id>` — delete a contribution.
+- `POST /api/contributions/bulk` — create multiple contributions at once.
+- `GET /api/contributions/stats` — get overall contribution statistics.
+- `GET /api/contributions/summary` — get contribution summary with various groupings (query param: `group_by=year|month|round|village|person`).
+- `GET /api/contributions/recent` — get recent contributions (query params: `limit`, `days`).
+- `GET /api/contributions/largest` — get largest contributions (query params: `limit`, `village_id`, `year`).
+- `GET /api/contributions/by-date-range` — get contributions within a specific date range with stats (query params: `start_date`, `end_date`).
+- `GET /api/contributions/export` — export contributions data for reporting (query params: `village_id`, `year`, `round_id`).
+- `GET /api/contributions/trends` — get contribution trends over time (query params: `period=daily|weekly|monthly|yearly`, `year`).
 - `GET /api/reports/summary` — placeholder (returns 501 until implemented).
 - `GET /api/reports/village/<name>` — placeholder (returns 501 until implemented).
 - `GET /api/reports/export/excel` — placeholder (returns 501 until implemented).
@@ -75,14 +110,14 @@ python app.py
 **Members**
 - All member endpoints are now implemented.
 
-**Contributions**
-- `POST /api/contributions` — Record single contribution
-- `POST /api/contributions/bulk` — Record multiple contributions
-- `PUT /api/contributions/<id>` — Update contribution
+**Villages**
+- All village endpoints are now implemented.
 
 **Rounds**
-- `GET /api/rounds` — List all periods
-- `GET /api/rounds/<id>` — Get specific period
+- All round endpoints are now implemented.
+
+**Contributions**
+- All contribution endpoints are now implemented.
 
 **Reports & Analytics**
 - `GET /api/reports/summary` — Overall summary
@@ -113,7 +148,31 @@ python app.py
     - Creates/gets a `Round` (name=column, year=current year, dates=today) per village.
     - Inserts a `Contribution` for that member/round with today’s date.
 
+### Frontend
+
+A complete HTML/CSS/JavaScript frontend is included in the `frontend/` directory.
+
+**Features:**
+- **Members Management**: View, search, filter, add, activate/deactivate members
+- **Villages Management**: View, search, add, edit villages
+- **Rounds Management**: View, search, filter, add rounds with statistics
+- **Contributions Management**: View, filter, add (single or bulk), edit, delete contributions
+- **Reports & Analytics**: Comprehensive dashboards with statistics and top performers
+
+**To use the frontend:**
+1. Start the Flask backend: `flask run` or `python app.py`
+2. Open `frontend/index.html` in your web browser
+3. Or use a local server:
+   ```bash
+   cd frontend
+   python -m http.server 8000
+   # Then open http://localhost:8000
+   ```
+
+The frontend connects to `http://localhost:5000/api` by default. To change this, edit `API_BASE_URL` in `frontend/app.js`.
+
 ### Notes
 - If your IDE reports missing imports for Flask/SQLAlchemy/Pandas, ensure it is using the project venv.
 - To change round dating logic (e.g., specific dates per round), adjust `utils/importer.py`.
+- The frontend requires CORS to be enabled (already configured in `app.py` with Flask-CORS).
 

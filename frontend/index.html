@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HappyHour - Contribution Management</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>HappyHour Contribution Management</h1>
+            <nav>
+                <button class="nav-btn active" data-view="members">Members</button>
+                <button class="nav-btn" data-view="villages">Villages</button>
+                <button class="nav-btn" data-view="rounds">Rounds</button>
+                <button class="nav-btn" data-view="contributions">Contributions</button>
+                <button class="nav-btn" data-view="reports">Reports</button>
+            </nav>
+        </header>
+
+        <!-- Members View -->
+        <div id="members-view" class="view active">
+            <h2>Members</h2>
+            <div class="filters">
+                <div class="filter-group">
+                    <input type="text" id="member-search" placeholder="Search by name..." onkeyup="debounceSearch()" />
+                </div>
+                <div class="filter-group">
+                    <select id="member-village-filter">
+                        <option value="">All Villages</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <select id="member-status-filter">
+                        <option value="all">All Status</option>
+                        <option value="active">Active Only</option>
+                        <option value="inactive">Inactive Only</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <button onclick="loadMembers()">Apply Filters</button>
+                    <button onclick="clearMemberFilters()">Clear</button>
+                </div>
+            </div>
+            <div class="controls">
+                <button onclick="loadMembers()">Refresh</button>
+                <button onclick="showAddMemberForm()">Add Member</button>
+            </div>
+            <div id="members-list" class="data-list"></div>
+            <div id="members-pagination" class="pagination"></div>
+        </div>
+
+        <!-- Villages View -->
+        <div id="villages-view" class="view">
+            <h2>Villages</h2>
+            <div class="controls">
+                <input type="text" id="village-search" placeholder="Search villages..." />
+                <button onclick="loadVillages()">Refresh</button>
+                <button onclick="showAddVillageForm()">Add Village</button>
+            </div>
+            <div id="villages-list" class="data-list"></div>
+            <div id="villages-pagination" class="pagination"></div>
+        </div>
+
+        <!-- Rounds View -->
+        <div id="rounds-view" class="view">
+            <h2>Rounds</h2>
+            <div class="filters">
+                <div class="filter-group">
+                    <input type="text" id="round-search" placeholder="Search rounds..." onkeyup="debounceRoundSearch()" />
+                </div>
+                <div class="filter-group">
+                    <select id="round-village-filter">
+                        <option value="">All Villages</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <input type="number" id="round-year-filter" placeholder="Year" min="1900" max="2100" />
+                </div>
+                <div class="filter-group">
+                    <button onclick="loadRounds()">Apply Filters</button>
+                    <button onclick="clearRoundFilters()">Clear</button>
+                </div>
+            </div>
+            <div class="controls">
+                <button onclick="loadRounds()">Refresh</button>
+                <button onclick="showAddRoundForm()">Add Round</button>
+            </div>
+            <div id="rounds-list" class="data-list"></div>
+            <div id="rounds-pagination" class="pagination"></div>
+        </div>
+
+        <!-- Contributions View -->
+        <div id="contributions-view" class="view">
+            <h2>Contributions</h2>
+            <div class="filters">
+                <div class="filter-group">
+                    <select id="contribution-person-filter">
+                        <option value="">All Members</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <select id="contribution-round-filter">
+                        <option value="">All Rounds</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <select id="contribution-village-filter">
+                        <option value="">All Villages</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <input type="number" id="contribution-year-filter" placeholder="Year" min="1900" max="2100" />
+                </div>
+                <div class="filter-group">
+                    <input type="number" id="contribution-min-amount" placeholder="Min Amount" step="0.01" />
+                </div>
+                <div class="filter-group">
+                    <input type="number" id="contribution-max-amount" placeholder="Max Amount" step="0.01" />
+                </div>
+                <div class="filter-group">
+                    <button onclick="loadContributions()">Apply Filters</button>
+                    <button onclick="clearContributionFilters()">Clear</button>
+                </div>
+            </div>
+            <div class="controls">
+                <button onclick="loadContributions()">Refresh</button>
+                <button onclick="showAddContributionForm()">Add Contribution</button>
+                <button onclick="showBulkContributionForm()">Bulk Add</button>
+            </div>
+            <div id="contributions-list" class="data-list"></div>
+            <div id="contributions-pagination" class="pagination"></div>
+        </div>
+
+        <!-- Reports View -->
+        <div id="reports-view" class="view">
+            <h2>Reports & Analytics</h2>
+            <div class="controls">
+                <button onclick="loadReports()">Refresh Reports</button>
+                <select id="report-village-filter" onchange="loadReports()">
+                    <option value="">All Villages</option>
+                </select>
+            </div>
+            
+            <!-- Summary Cards -->
+            <div id="summary-cards" class="summary-cards"></div>
+            
+            <!-- Top Contributors -->
+            <div class="report-section">
+                <h3>Top Contributing Members</h3>
+                <div id="top-members" class="data-list"></div>
+            </div>
+            
+            <!-- Top Villages -->
+            <div class="report-section">
+                <h3>Top Contributing Villages</h3>
+                <div id="top-villages" class="data-list"></div>
+            </div>
+            
+            <!-- Village Report -->
+            <div class="report-section">
+                <h3>Village Statistics</h3>
+                <div id="village-report" class="data-list"></div>
+            </div>
+            
+            <!-- Member Report -->
+            <div class="report-section">
+                <h3>Member Statistics</h3>
+                <div id="member-report" class="data-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <div id="modal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <div id="modal-body"></div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
+
